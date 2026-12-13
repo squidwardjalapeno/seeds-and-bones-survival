@@ -1,0 +1,280 @@
+{
+  "nextHouseId": 2,
+  "placedBlocks": [
+    {
+      "tx": 1048,
+      "ty": 1038,
+      "type": "wall",
+      "owner": "Guest_532445"
+    },
+    {
+      "tx": 1048,
+      "ty": 1037,
+      "type": "wall",
+      "owner": "Guest_532445"
+    },
+    {
+      "tx": 1047,
+      "ty": 1036,
+      "type": "wall",
+      "owner": "Guest_532445"
+    },
+    {
+      "tx": 1049,
+      "ty": 1034,
+      "type": "wall",
+      "owner": "Guest_532445"
+    },
+    {
+      "tx": 1046,
+      "ty": 1034,
+      "type": "wall",
+      "owner": "Guest_532445"
+    },
+    {
+      "tx": 1045,
+      "ty": 1035,
+      "type": "wall",
+      "owner": "Guest_532445"
+    },
+    {
+      "tx": 1045,
+      "ty": 1042,
+      "type": "wall",
+      "owner": "Guest_532445"
+    }
+  ],
+  "builtHouses": [
+    {
+      "id": 1,
+      "tiles": [
+        {
+          "tx": 1053,
+          "ty": 1045,
+          "tileID": 70,
+          "isDoor": false
+        },
+        {
+          "tx": 1054,
+          "ty": 1045,
+          "tileID": 70,
+          "isDoor": false
+        },
+        {
+          "tx": 1055,
+          "ty": 1045,
+          "tileID": 70,
+          "isDoor": false
+        },
+        {
+          "tx": 1056,
+          "ty": 1045,
+          "tileID": 70,
+          "isDoor": false
+        },
+        {
+          "tx": 1057,
+          "ty": 1045,
+          "tileID": 70,
+          "isDoor": false
+        },
+        {
+          "tx": 1058,
+          "ty": 1045,
+          "tileID": 70,
+          "isDoor": false
+        },
+        {
+          "tx": 1053,
+          "ty": 1046,
+          "tileID": 40,
+          "isDoor": false
+        },
+        {
+          "tx": 1054,
+          "ty": 1046,
+          "tileID": 40,
+          "isDoor": false
+        },
+        {
+          "tx": 1055,
+          "ty": 1046,
+          "tileID": 40,
+          "isDoor": false
+        },
+        {
+          "tx": 1056,
+          "ty": 1046,
+          "tileID": 40,
+          "isDoor": false
+        },
+        {
+          "tx": 1057,
+          "ty": 1046,
+          "tileID": 40,
+          "isDoor": false
+        },
+        {
+          "tx": 1058,
+          "ty": 1046,
+          "tileID": 40,
+          "isDoor": false
+        },
+        {
+          "tx": 1053,
+          "ty": 1047,
+          "tileID": 76,
+          "isDoor": false
+        },
+        {
+          "tx": 1054,
+          "ty": 1047,
+          "tileID": 75,
+          "isDoor": false
+        },
+        {
+          "tx": 1055,
+          "ty": 1047,
+          "tileID": 75,
+          "isDoor": false
+        },
+        {
+          "tx": 1056,
+          "ty": 1047,
+          "tileID": 75,
+          "isDoor": false
+        },
+        {
+          "tx": 1057,
+          "ty": 1047,
+          "tileID": 75,
+          "isDoor": false
+        },
+        {
+          "tx": 1058,
+          "ty": 1047,
+          "tileID": 77,
+          "isDoor": false
+        },
+        {
+          "tx": 1053,
+          "ty": 1048,
+          "tileID": 78,
+          "isDoor": false
+        },
+        {
+          "tx": 1054,
+          "ty": 1048,
+          "tileID": 48,
+          "isDoor": false
+        },
+        {
+          "tx": 1055,
+          "ty": 1048,
+          "tileID": 48,
+          "isDoor": false
+        },
+        {
+          "tx": 1056,
+          "ty": 1048,
+          "tileID": 48,
+          "isDoor": false
+        },
+        {
+          "tx": 1057,
+          "ty": 1048,
+          "tileID": 48,
+          "isDoor": false
+        },
+        {
+          "tx": 1058,
+          "ty": 1048,
+          "tileID": 79,
+          "isDoor": false
+        },
+        {
+          "tx": 1053,
+          "ty": 1049,
+          "tileID": 78,
+          "isDoor": false
+        },
+        {
+          "tx": 1054,
+          "ty": 1049,
+          "tileID": 50,
+          "isDoor": false
+        },
+        {
+          "tx": 1055,
+          "ty": 1049,
+          "tileID": 49,
+          "isDoor": true
+        },
+        {
+          "tx": 1056,
+          "ty": 1049,
+          "tileID": 50,
+          "isDoor": false
+        },
+        {
+          "tx": 1057,
+          "ty": 1049,
+          "tileID": 52,
+          "isDoor": false
+        },
+        {
+          "tx": 1058,
+          "ty": 1049,
+          "tileID": 79,
+          "isDoor": false
+        }
+      ],
+      "doors": [
+        {
+          "tx": 1055,
+          "ty": 1049
+        }
+      ],
+      "meta": {
+        "type": "MODULAR_HOUSE",
+        "frontX": 1053,
+        "frontY": 1049,
+        "minX": 1053,
+        "maxX": 1058,
+        "minY": 1045,
+        "maxY": 1049
+      }
+    }
+  ],
+  "collapsedHouses": [],
+  "houseBlockDamage": [],
+  "objectDamage": [
+    {
+      "gx": 1044,
+      "gy": 1041,
+      "type": "wall",
+      "hp": 0,
+      "maxHp": 50,
+      "destroyed": true
+    },
+    {
+      "gx": 1055,
+      "gy": 1054,
+      "type": "PALISADE_WALL",
+      "hp": 20,
+      "maxHp": 80,
+      "destroyed": false
+    }
+  ],
+  "destroyedObjects": [
+    {
+      "gx": 1044,
+      "gy": 1041,
+      "type": "wall",
+      "ruinType": "wood",
+      "width": 1,
+      "height": 1,
+      "source": "placed"
+    }
+  ]
+}

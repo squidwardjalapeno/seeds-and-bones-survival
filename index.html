@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Seeds &amp; Bones Survival</title>
+    <link href="styles.css" type="text/css" rel="stylesheet">
+</head>
+<body>
+    <div id="wrapper">
+        <!-- GAME LAYERS -->
+        <canvas id="myCanvas2"></canvas>
+        <canvas id="myCanvas3"></canvas>
+
+        <!-- MAIN MENU OVERLAY -->
+        <div id="main-menu" class="menu-overlay">
+            <div class="menu-content pixel-panel" style="width: 440px; max-width: 92vw; text-align: center;">
+                <h1 style="color: var(--banana); font-size: 2em; margin-bottom: 10px; text-shadow: 4px 4px 0px var(--bg-dark);">Seeds &amp; Bones</h1>
+                <p style="color: var(--text-dark); margin-bottom: 24px; font-size: 10px;">MULTIPLAYER SURVIVAL</p>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <input type="text" id="login-username" class="pixel-input" placeholder="Username" style="width: 100%; text-align: center;">
+                    <input type="password" id="login-password" class="pixel-input" placeholder="Password" style="width: 100%; text-align: center;">
+
+                    <div style="display: flex; gap: 10px; margin-top: 4px;">
+                        <button id="login-btn" class="pixel-btn safe" style="flex: 1;">LOGIN</button>
+                        <button id="register-btn" class="pixel-btn" style="flex: 1;">REGISTER</button>
+                    </div>
+
+                    <div style="font-size: 8px; color: #555; margin: 6px 0;">--- OR ---</div>
+
+                    <button id="guest-btn" class="pixel-btn cancel" style="width: 100%;">PLAY AS GUEST</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HUD (Hidden until Logged In) -->
+        <div id="hud" style="display: none;">
+            <div class="hud-panel" style="position: absolute; left: 20px; top: 20px; display: flex; align-items: center; gap: 12px;">
+                <div style="background: rgba(0, 0, 0, 0.6); border: 2px solid var(--bg-dark); padding: 8px 12px; display: flex; flex-direction: column; text-shadow: 2px 2px 0 #000;">
+                    <span style="font-size: 8px; color: #aaa; margin-bottom: 4px;">NETWORK</span>
+                    <span id="player-count" style="color: var(--highlight); font-size: 12px;">PLAYERS: 1</span>
+                </div>
+
+                <button id="hud-help-btn" class="pixel-btn safe" style="padding: 8px 12px; font-size: 8px;">?</button>
+
+                <div id="colony-hud-badge" style="pointer-events: auto; cursor: pointer; background: rgba(0, 0, 0, 0.6); border: 2px solid var(--bg-dark); padding: 8px 12px; display: flex; flex-direction: column; text-shadow: 2px 2px 0 #000;">
+                    <span style="font-size: 8px; color: #aaa; margin-bottom: 4px;">COLONY</span>
+                    <span id="colony-hud-name" style="color: var(--banana); font-size: 10px;">NONE (USE WELL)</span>
+                </div>
+            </div>
+
+            <!-- 💬 CHAT BOX -->
+            <div id="chat-container" style="position: fixed; left: 20px; bottom: 20px; width: 300px; display: flex; flex-direction: column; pointer-events: none; z-index: 1000;">
+                <div id="chat-messages" style="height: 120px; overflow-y: hidden; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 5px; font-size: 10px; color: white; text-shadow: 2px 2px 0 #000; word-wrap: break-word; line-height: 1.5; padding: 5px;"></div>
+
+                <div style="display: flex; gap: 5px;">
+                    <input type="text" id="chat-input" class="pixel-input" placeholder="Chat..." style="pointer-events: auto; flex: 1; font-size: 8px; padding: 8px; background: rgba(45, 35, 46, 0.8); color: white; border: 4px solid var(--bg-dark); outline: none; box-shadow: inset -2px -2px 0px rgba(0,0,0,0.5);">
+                    <button id="chat-send-btn" class="pixel-btn" style="pointer-events: auto; padding: 8px 12px; font-size: 8px;">SEND</button>
+                </div>
+            </div>
+
+            <!-- 🗺️ LOCATION BANNER -->
+            <div id="location-banner" style="position: fixed; top: 20px; right: 20px; text-align: right; pointer-events: none; opacity: 0; transition: opacity 1s ease-in-out; z-index: 1000;">
+                <div id="location-name" style="color: var(--banana); font-size: 16px; text-shadow: 2px 2px 0 #000; text-transform: uppercase; margin-bottom: 5px;">Wilderness</div>
+                <div id="location-type" style="color: #ddd; font-size: 8px; text-shadow: 2px 2px 0 #000; letter-spacing: 2px;">WILDERNESS</div>
+            </div>
+
+            <!-- ✉️ RIMWORLD-STYLE EVENT LETTERS -->
+            <div id="colony-event-feed" style="position: fixed; top: 82px; right: 20px; width: 250px; display: flex; flex-direction: column; gap: 8px; z-index: 1000; pointer-events: none;"></div>
+        </div>
+
+        <!-- WORKSHOP MENU -->
+        <div id="workshop-menu" class="hidden menu-modal">
+            <div class="pixel-panel" style="text-align: center; width: 350px;">
+                <h2 style="margin-top:0;">🛠️ CRAFTING TABLE</h2>
+                <p style="font-size: 10px; margin-bottom: 20px;">Combine items into tools.</p>
+                <div style="font-size: 8px; color: #555;">(Recipes coming soon...)</div>
+                <button onclick="document.getElementById('workshop-menu').classList.add('hidden')" class="pixel-btn cancel" style="width: 100%; margin-top: 20px;">LEAVE</button>
+            </div>
+        </div>
+
+        <!-- WELL / COLONY MANAGEMENT MENU -->
+        <div id="colony-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 420px; max-width: 92vw; text-align: center;">
+                <h2 id="colony-modal-title" style="margin-top: 0; color: var(--text-dark);">⛲ VILLAGE WELL</h2>
+                <p id="colony-modal-subtitle" style="font-size: 8px; margin-bottom: 14px; color: #555;">Found a colony around this well to begin receiving RimWorld-style events.</p>
+
+                <div id="colony-modal-body" style="text-align: left;"></div>
+
+                <button id="close-colony-btn" class="pixel-btn cancel" style="width: 100%; margin-top: 12px;">STEP AWAY</button>
+            </div>
+        </div>
+
+        <!-- BUTCHERING SPOT MENU -->
+        <div id="butcher-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 380px; text-align: center;">
+                <h2 style="margin-top:0; color: var(--text-dark);">🥩 BUTCHERING SPOT</h2>
+                <p style="font-size: 8px; margin-bottom: 16px; color:#555;">Butcher hunted game into leather and fresh meat.</p>
+
+                <div id="butcher-content" style="background: #fff; padding: 14px; border: 4px solid var(--bg-dark); margin-bottom: 14px;"></div>
+                <div id="butcher-feedback" style="font-size: 8px; min-height: 14px; margin-bottom: 10px; color: var(--highlight);"></div>
+
+                <button id="butcher-action-btn" class="pixel-btn safe" style="width: 100%; margin-bottom: 10px;">BUTCHER SQUIRREL</button>
+                <button id="close-butcher-btn" class="pixel-btn cancel" style="width: 100%;">STEP AWAY</button>
+            </div>
+        </div>
+
+        <!-- WOODCHOPPING BLOCK MENU -->
+        <div id="chopping-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 400px; text-align: center;">
+                <h2 id="chop-title" style="margin-top:0; color: var(--text-dark);">🪓 WOODCHOPPING BLOCK</h2>
+                <p id="chop-subtitle" style="font-size: 8px; margin-bottom: 14px; color:#555;">Shape logs into planks, walls, and doors.</p>
+
+                <div id="chop-content" style="max-height: 280px; overflow-y: auto; text-align: left; margin-bottom: 12px;"></div>
+                <div id="chop-feedback" style="font-size: 8px; min-height: 14px; margin-bottom: 10px; color: var(--highlight);"></div>
+
+                <button id="close-chopping-btn" class="pixel-btn cancel" style="width: 100%;">STEP AWAY</button>
+            </div>
+        </div>
+
+        <!-- WORKSTATION MODAL (SMELTER & ANVIL) -->
+        <div id="workstation-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 380px; text-align: center;">
+                <h2 id="ws-title" style="color: var(--text-dark); margin-top: 0;">WORKSTATION</h2>
+                <p id="ws-subtitle" style="font-size: 8px; margin-bottom: 20px; color:#555;">Press 'F' near the station to work manually.</p>
+
+                <div style="background: #fff; padding: 15px; border: 4px solid var(--bg-dark); margin-bottom: 20px;">
+                    <div style="font-size: 10px; margin-bottom: 10px;">WORK REMAINING</div>
+                    <div style="width: 100%; background: #ccc; height: 16px; border: 2px solid #000; position: relative; margin-bottom: 8px;">
+                        <div id="ws-progress-bar" style="width: 0%; height: 100%; background: var(--highlight);"></div>
+                        <div id="ws-progress-text" style="position: absolute; width: 100%; top: 2px; font-size: 8px; text-align: center; color: #000;">0 / 100</div>
+                    </div>
+                </div>
+
+                <button id="ws-action-btn" class="pixel-btn" style="width: 100%; margin-bottom: 10px;">START</button>
+                <button id="ws-close-btn" class="pixel-btn cancel" style="width: 100%;">LEAVE</button>
+            </div>
+        </div>
+
+        <!-- MODULAR HOUSE CONSTRUCTION MODAL -->
+        <div id="house-build-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 380px; text-align: center;">
+                <h2 style="color: var(--text-dark); margin-top: 0;">🏠 BUILD HOUSE</h2>
+                <p id="hb-info" style="font-size: 9px; margin-bottom: 12px; color: var(--highlight);">Enclosed Frame Detected</p>
+                <p style="font-size: 8px; margin-bottom: 16px; color:#555;">Press 'F' or tap CONSTRUCT to finish the roof &amp; wooden interior.</p>
+
+                <div style="background: #fff; padding: 15px; border: 4px solid var(--bg-dark); margin-bottom: 20px;">
+                    <div style="font-size: 10px; margin-bottom: 10px;">CONSTRUCTION REMAINING</div>
+                    <div style="width: 100%; background: #ccc; height: 16px; border: 2px solid #000; position: relative; margin-bottom: 8px;">
+                        <div id="hb-progress-bar" style="width: 0%; height: 100%; background: var(--highlight);"></div>
+                        <div id="hb-progress-text" style="position: absolute; width: 100%; top: 2px; font-size: 8px; text-align: center; color: #000;">100 / 100</div>
+                    </div>
+                </div>
+
+                <button id="hb-strike-btn" class="pixel-btn safe" style="width: 100%; margin-bottom: 10px;">CONSTRUCT (+25%)</button>
+                <button id="hb-close-btn" class="pixel-btn cancel" style="width: 100%;">STEP AWAY</button>
+            </div>
+        </div>
+
+        <!-- CHEST STORAGE MENU -->
+        <div id="storage-menu" class="hidden menu-modal">
+            <div class="pixel-panel chest-modal">
+                <h2 id="storage-title" style="color: var(--text-dark); margin-top: 0; text-align: center;">📦 STORAGE CHEST</h2>
+                <p id="storage-subtitle" style="font-size: 10px; text-align: center; margin-bottom: 15px; color: var(--highlight);">Click or drag items to transfer.</p>
+
+                <div class="chest-layout">
+                    <div class="chest-pane">
+                        <h3>BACKPACK</h3>
+                        <div id="storage-hero-inv" class="inv-grid"></div>
+                    </div>
+                    <div class="chest-pane">
+                        <h3 id="storage-pane-title">CHEST</h3>
+                        <div id="storage-box-inv" class="inv-grid"></div>
+                    </div>
+                </div>
+
+                <div class="chest-controls">
+                    <button id="storage-unload-btn" class="pixel-btn safe" style="flex: 1;">UNLOAD ALL</button>
+                    <button id="close-storage-btn" class="pixel-btn cancel" style="flex: 1;">CLOSE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MINING MENU -->
+        <div id="mining-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 350px; text-align: center;">
+                <h2 style="margin-top:0;">⛏️ IRON VEIN</h2>
+                <p style="font-size: 8px; margin-bottom: 20px; color:#555;">Equip a pickaxe and attack the rock to mine it manually.</p>
+
+                <div style="background: #fff; padding: 15px; border: 4px solid var(--bg-dark); margin-bottom: 20px;">
+                    <div style="font-size: 10px; margin-bottom: 10px;">WORK REMAINING</div>
+                    <div style="width: 100%; background: #ccc; height: 16px; border: 2px solid #000; position: relative; margin-bottom: 8px;">
+                        <div id="mining-progress-bar" style="width: 0%; height: 100%; background: var(--highlight);"></div>
+                        <div id="mining-progress-text" style="position: absolute; width: 100%; top: 2px; font-size: 8px; text-align: center; color: #000;">500 / 500</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button id="mining-action-btn" class="pixel-btn" style="flex: 1;" disabled>MINING...</button>
+                    <button id="close-mining-btn" class="pixel-btn cancel" style="flex: 1;">STEP AWAY</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GENERAL STORE MENU -->
+        <div id="store-menu" class="hidden menu-modal">
+            <div class="pixel-panel chest-modal">
+                <h2 style="color: var(--text-dark); margin-top: 0; text-align: center;">🏪 GENERAL STORE</h2>
+
+                <nav id="store-tabs" style="display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 4px solid var(--bg-dark); padding-bottom: 10px;">
+                    <button id="tab-market" class="pixel-btn" style="flex: 1; padding: 8px; font-size: 10px;">MARKET</button>
+                    <button id="tab-ledger" class="pixel-btn cancel" style="flex: 1; padding: 8px; font-size: 10px;">LEDGER</button>
+                    <button id="tab-lockbox" class="pixel-btn cancel" style="flex: 1; padding: 8px; font-size: 10px;">LOCKBOX</button>
+                </nav>
+
+                <div id="store-content" style="min-height: 250px; max-height: 400px; overflow-y: auto; padding: 10px; background: rgba(255,255,255,0.5); border: 4px solid var(--bg-dark);"></div>
+
+                <div style="margin-top: 15px;">
+                    <button id="close-store-btn" class="pixel-btn cancel" style="width: 100%;">LEAVE STORE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARTOGRAPHY (Map Table) -->
+        <div id="maptable-menu" class="hidden menu-modal">
+            <div class="pixel-panel" style="display: flex; flex-direction: column; align-items: center; width: 860px; max-width: 95vw; max-height: 95vh; overflow: hidden;">
+                <h2 style="color: var(--text-dark); margin-top: 0; text-align: center;">🗺️ WORLD MAP</h2>
+                <p style="font-size: 10px; margin-bottom: 15px; color: #555; text-align: center;">Global Navigation Chart</p>
+
+                <div style="width: 100%; height: 60vh; overflow: auto; border: 4px solid var(--bg-dark); background: #000; margin-bottom: 15px; box-shadow: inset -4px -4px 0px rgba(0,0,0,0.3);">
+                    <div style="width: 800px; height: 800px; position: relative; margin: auto;">
+                        <canvas id="ui-map-canvas" width="800" height="800" style="position: absolute; top: 0; left: 0; width: 800px; height: 800px; image-rendering: pixelated;"></canvas>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; width: 100%; max-width: 400px; font-size: 8px; margin-bottom: 20px;">
+                    <div><span style="color: #2ecc71;">■</span> WILD</div>
+                    <div><span style="color: #e74c3c;">■</span> VILL</div>
+                    <div><span style="color: #a32192;">■</span> TOWN</div>
+                    <div><span style="color: #FFD700;">■</span> YOU</div>
+                </div>
+
+                <button id="close-maptable-btn" class="pixel-btn cancel" style="width: 100%; max-width: 400px;">STEP AWAY</button>
+            </div>
+        </div>
+
+        <!-- DOOR CONTROL MENU -->
+        <div id="door-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 320px; text-align: center;">
+                <h2 style="margin-top: 0; color: var(--banana-dark);" id="door-menu-title">🚪 DOOR CONTROL</h2>
+                <p style="font-size: 8px; color: #555; margin-bottom: 20px;">Manage access for this building.</p>
+                <div style="background: #fff; padding: 15px; border: 4px solid var(--bg-dark); margin-bottom: 20px;">
+                    <div style="font-size: 10px; margin-bottom: 5px;">STATUS: <span id="door-status-label" style="color: var(--highlight);">UNLOCKED</span></div>
+                </div>
+                <button id="door-lock-btn" class="pixel-btn" style="width: 100%; margin-bottom: 10px;">LOCK DOOR</button>
+                <button id="door-unlock-btn" class="pixel-btn safe" style="width: 100%; margin-bottom: 10px;">UNLOCK DOOR</button>
+                <button id="close-door-btn" class="pixel-btn cancel" style="width: 100%;">CLOSE</button>
+            </div>
+        </div>
+
+        <!-- SPLIT STACK MENU -->
+        <div id="split-stack-menu" class="hidden menu-modal" style="z-index: 3000;">
+            <div class="pixel-panel" style="width: 300px; text-align: center;">
+                <h3 style="margin-top:0;">DROP HOW MANY?</h3>
+                <div style="font-size: 24px; margin: 10px 0;" id="split-item-icon">📦</div>
+                <div style="font-size: 14px; margin-bottom: 15px;" id="split-item-name">Item Name</div>
+
+                <input type="range" id="split-slider" min="1" max="1" value="1" style="width: 100%; margin-bottom: 10px;">
+                <div style="font-size: 12px; color: var(--banana-dark); margin-bottom: 20px;">
+                    Dropping: <span id="split-amount-label">1</span>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button id="confirm-split-btn" class="pixel-btn safe" style="flex: 1;">DROP</button>
+                    <button id="cancel-split-btn" class="pixel-btn cancel" style="flex: 1;">CANCEL</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- HELP MENU -->
+        <div id="help-menu" class="hidden menu-modal" style="z-index: 4000;">
+            <div class="pixel-panel" style="width: 350px; text-align: center;">
+                <h2 style="margin-top:0; color: var(--banana-dark);">HOW TO PLAY</h2>
+                <div style="font-size: 10px; text-align: left; line-height: 1.8; margin-bottom: 20px;">
+                    <strong>CONTROLS:</strong><br>
+                    <span style="color:#555;">WASD / Arrows</span> - Move<br>
+                    <span style="color:#555;">E</span> - Pick up / Interact / Place / Doors<br>
+                    <span style="color:#555;">F</span> - Construct House / Dismantle / Work<br>
+                    <span style="color:#555;">G</span> - Drop Equipped Item<br>
+                    <span style="color:#555;">I / Tab</span> - Backpack, Crafting &amp; Gear<br>
+                    <span style="color:#555;">Space</span> - Attack / Chop Trees / Place Block<br>
+                    <br>
+                    <strong>SURVIVAL &amp; BUILDING:</strong><br>
+                    Interact (E) with the Well in the town square to form or join a Colony and begin receiving events. Chop trees with Space to gather Wood Logs (leaving behind a stump). Open I/Tab &rarr; CRAFT to make a Wood Chopping Block (1x Wood Log), or use a Chopping Block to craft Wood Planks, Walls &amp; Doors. Equip a Wall or Door and press Space/E to place it, enclose an area with a Door, press E on the Door, then hammer (F) to finish your house!
+                </div>
+                <button id="close-help-btn" class="pixel-btn safe" style="width: 100%;">GOT IT!</button>
+            </div>
+        </div>
+
+        <!-- TABBED HERO MENU (Inventory/Craft/Stats/Gear) -->
+        <div id="menu-overlay" class="hidden">
+            <div id="menu-container">
+                <nav id="menu-tabs">
+                    <button data-tab="inventory" class="active">INV</button>
+                    <button data-tab="craft">CRAFT</button>
+                    <button data-tab="stats">STATS</button>
+                    <button data-tab="equipment">GEAR</button>
+                </nav>
+                <div id="tab-content" class="pixel-panel" style="margin-top: 0; border-top: none; flex: 1; overflow-y: auto;"></div>
+                <button id="close-menu" class="pixel-btn cancel" style="width: 100%; margin-top: 10px;">CLOSE (ESC)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🪧 ITEM TOOLTIP -->
+    <div id="item-tooltip" style="position: fixed; display: none; background: rgba(0, 0, 0, 0.85); color: white; border: 4px solid var(--bg-dark); padding: 10px; z-index: 10000; width: 160px; pointer-events: none; font-size: 8px; line-height: 1.4; box-shadow: 4px 4px 0px rgba(0,0,0,0.5);">
+        <div id="tt-name" style="color: var(--banana); font-size: 10px; margin-bottom: 4px; text-transform: uppercase;">Item Name</div>
+        <div id="tt-type" style="color: #aaa; margin-bottom: 4px;">Type</div>
+        <div id="tt-stats" style="color: var(--safe); margin-bottom: 4px;"></div>
+        <div id="tt-desc" style="color: #ddd;">Description goes here...</div>
+    </div>
+
+    <!-- BOOT TERMINAL -->
+    <div id="debug-terminal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: black; color: lime; font-family: monospace; font-size: 12px; z-index: 999999; overflow-y: scroll; padding: 10px; box-sizing: border-box; text-align: left;">SYSTEM BOOT...</div>
+
+    <script>
+        var term = document.getElementById('debug-terminal');
+        window.logStep = function(msg) {
+            if (term) term.innerText += "\n" + msg;
+        };
+        window.onerror = function(msg, url, line) {
+            if (term) {
+                term.style.backgroundColor = "darkred";
+                term.style.color = "white";
+                window.logStep("CRASH L" + line + ": " + msg);
+            }
+            return false;
+        };
+    </script>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="src/game.js"></script>
+</body>
+</html>
